@@ -1,0 +1,89 @@
+#!/bin/bash
+
+CONFIG_FILE="$HOME/.config/ownCloud/sync-exclude.lst"
+
+echo "Using config: $CONFIG_FILE"
+
+mkdir -p "$(dirname "$CONFIG_FILE")"
+
+# Backup existing file
+if [ -f "$CONFIG_FILE" ]; then
+    cp "$CONFIG_FILE" "$CONFIG_FILE.bak"
+    echo "Backup created: $CONFIG_FILE.bak"
+fi
+
+# Add only if not already added
+MARKER="# === TARIK DEV EXCLUDES START ==="
+
+if grep -q "$MARKER" "$CONFIG_FILE" 2>/dev/null; then
+    echo "Rules already exist. Skipping append."
+    exit 0
+fi
+
+cat << 'EOF' >> "$CONFIG_FILE"
+
+# === DEV EXCLUDES START ===
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+
+# Embedded (keep firmware outputs!)
+*.map
+*.eep
+*.lss
+
+# C / C++
+*.o
+*.a
+*.so
+*.d
+
+# KiCad backups only
+*.kicad_prl
+*.kicad_pro-bak
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*.bak
+*-backups/
+
+plot/
+gerbers/
+drill/
+production/
+
+# Logs
+*.log
+*.tmp
+*.cache
+
+# Docker
+docker_volumes/
+*.tar
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# === DEV EXCLUDES END ===
+
+EOF
+
+echo "Done."
+echo "Restart ownCloud client or pause/resume sync."
